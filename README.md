@@ -1,7 +1,7 @@
 # RetinaLab — Klasifikasi Penyakit Mata Menggunakan MobileNetV2 dan EfficientNet-B0 dengan Grad-CAM
 
-**Andi Tri Hanggoro Pamungkas (202310370311343)**  
-UAP Praktikum Machine Learning — Informatika Universitas Muhammadiyah Malang
+**Andi Tri Hanggoro Pamungkas**  
+UAP Praktikum Machine Learning 
 
 ## Deskripsi proyek
 
