@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Analisis citra{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static', filename='app.js', v='final-1') }}"></script>{% endblock %}
+{% block main %}
+<section class="page-heading analysis-heading">
+  <div class="hero-copy">
+    <h1>Analisis citra fundus mata</h1>
+    <p>Klasifikasi penyakit mata dengan MobileNetV2 dan EfficientNet-B0, disertai Grad-CAM.</p>
+  </div>
+  <div class="hero-summary">
+    <div class="model-ready"><span class="status-dot"></span> 2 model tersedia</div>
+    <div class="hero-numbers">
+      <div><strong>{{ metadata.class_names|length }}</strong><span>Kelas target</span></div>
+      <div><strong>{{ metadata.image_size[0] }}×{{ metadata.image_size[1] }}</strong><span>Resolusi input</span></div>
+    </div>
+  </div>
+</section>
+<aside class="notice" role="note"><span class="info-mark" aria-hidden="true">i</span><div><strong>Untuk penelitian, bukan diagnosis medis.</strong> Gunakan citra fundus. Aplikasi tidak memvalidasi jenis gambar.</div></aside>
+<div class="workspace">
+  <section class="panel input-panel" aria-labelledby="input-title">
+    <div class="panel-head input-head"><div><h2 id="input-title">Data masukan</h2></div></div>
+    <form id="prediction-form" enctype="multipart/form-data">
+      <label for="image" class="field-label">Citra fundus</label>
+      <label id="dropzone" class="dropzone" for="image">
+        <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp">
+        <span id="drop-idle" class="drop-idle"><span class="cloud-icon" aria-hidden="true">↑</span><strong>Unggah citra fundus</strong><span>JPG, PNG, WebP · Maks. 10 MB</span><span class="browse-label">Pilih gambar</span></span>
+        <img id="preview" alt="Pratinjau citra yang diunggah" hidden>
+      </label>
+      <div class="file-row"><span id="filename" aria-live="polite">Belum ada gambar</span><button type="button" id="clear" class="text-button" hidden>Ganti / hapus</button></div>
+      <fieldset class="pick-model"><legend>Model klasifikasi</legend>
+        {% for key,name in model_names.items() %}
+        <label class="model-option"><input type="radio" name="model" value="{{ key }}" {% if key == recommended %}checked{% endif %}><span><strong>{{ name }}</strong><small>{% if key == recommended %}Validation loss terendah{% else %}Test accuracy tertinggi{% endif %}</small></span></label>
+        {% endfor %}
+        <label class="model-option"><input type="radio" name="model" value="both"><span><strong>Bandingkan kedua model</strong></span></label>
+      </fieldset>
+      <button class="primary" type="submit" id="predict-button" disabled><span id="button-label">Analisis gambar</span><span aria-hidden="true">→</span></button>
+    </form>
+    <p id="error" class="error" role="alert" hidden></p>
+    <p class="footnote">Gambar unggahan tidak disimpan oleh aplikasi.</p>
+  </section>
+  <section class="panel result-panel" aria-labelledby="result-title">
+    <div class="result-head"><div><h2 id="result-title">Hasil analisis</h2></div><span id="result-state" class="status-pill" role="status">Menunggu gambar</span></div>
+    <div id="empty-result" class="empty-state">
+      <div class="empty-art" aria-hidden="true"><span></span><i></i></div>
+      <h3>Belum ada prediksi</h3><p>Pilih gambar dan jalankan analisis.</p>
+    </div>
+    <div id="processing" class="empty-state" hidden><div class="spinner" aria-hidden="true"></div><h3>Menganalisis gambar…</h3></div>
+    <div id="result-content" aria-live="polite" hidden></div>
+    <div class="result-note"><span class="info-mark" aria-hidden="true">i</span><p>Probabilitas prediksi bukan akurasi model. Grad-CAM menunjukkan kontribusi area citra, bukan bukti diagnosis. <a href="{{ url_for('evaluation') }}">Lihat evaluasi model.</a></p></div>
+  </section>
+</div>
+<div class="support-row">
+  <div class="classes-panel"><h2>Kelas klasifikasi</h2><div class="class-list">{% for id,label in labels.items() %}<span class="class-chip"><i class="class-dot {{ id }}"></i>{{ label }}</span>{% endfor %}</div></div>
+  <a class="secondary-link" href="{{ url_for('methodology') }}">Metodologi penelitian <span aria-hidden="true">→</span></a>
+</div>
+{% endblock %}

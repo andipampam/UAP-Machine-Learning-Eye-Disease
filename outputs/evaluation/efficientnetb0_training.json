@@ -1,0 +1,12 @@
+{
+  "model": "efficientnetb0",
+  "parameters": 4054695,
+  "selected_phase": "fine_tuning",
+  "head_val_loss": 0.44425323605537415,
+  "head_val_accuracy": 0.8568965792655945,
+  "fine_val_loss": 0.4347396194934845,
+  "fine_val_accuracy": 0.8448275923728943,
+  "selected_val_loss": 0.4347396194934845,
+  "selected_val_accuracy": 0.8448275923728943,
+  "training_seconds": 3532.44
+}

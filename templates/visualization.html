@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Visualisasi penelitian{% endblock %}
+{% macro figure(key, caption) %}
+  {% if key in figure_keys %}
+    <figure class="panel figure"><a href="{{ url_for('figure', key=key) }}" target="_blank" rel="noopener" aria-label="Buka grafik {{ caption }} ukuran penuh"><img src="{{ url_for('figure', key=key) }}" alt="{{ caption }}" loading="lazy"></a><figcaption><div><strong>{{ caption }}</strong></div><a href="{{ url_for('figure', key=key) }}" target="_blank" rel="noopener" class="view-link">Perbesar ↗</a></figcaption></figure>
+  {% else %}
+    <div class="panel missing-figure"><h3>{{ caption }}</h3><p>Grafik belum ditemukan di folder outputs.</p></div>
+  {% endif %}
+{% endmacro %}
+{% block main %}
+<section class="page-heading subpage-heading visual-heading"><div><h1>Visualisasi penelitian</h1><p>Grafik pelatihan dan evaluasi kedua model.</p></div><a href="{{ url_for('home') }}" class="outline-button">Analisis citra baru →</a></section>
+<aside class="notice"><span class="info-mark" aria-hidden="true">i</span><div><strong>Arsip eksperimen, bukan hasil unggahan baru.</strong> Grad-CAM citra baru tersedia di halaman Analisis citra.</div></aside>
+<div class="section-nav" aria-label="Lompat ke jenis visualisasi"><a href="#learning">Learning curves</a><a href="#confusion">Confusion matrix</a><a href="#gradcam">Grad-CAM test</a><a href="#data">Data &amp; perbandingan</a></div>
+<section class="visual-section" id="learning">
+  <div class="section-heading"><h2>Learning curves</h2><p>Accuracy dan loss training serta validation per epoch.</p></div>
+  <div class="figure-grid">{{ figure('mobile_curves','MobileNetV2') }}{{ figure('efficient_curves','EfficientNet-B0') }}</div>
+</section>
+<section class="visual-section" id="confusion">
+  <div class="section-heading"><h2>Confusion matrix</h2><p>Label aktual dan prediksi pada {{ metadata.split_counts.test }} citra uji.</p></div>
+  <div class="figure-grid">{{ figure('mobile_matrix','MobileNetV2') }}{{ figure('efficient_matrix','EfficientNet-B0') }}</div>
+</section>
+<section class="visual-section" id="gradcam">
+  <div class="section-heading"><h2>Contoh Grad-CAM pada test set</h2><p>Grad-CAM kelas prediksi pada sampel data uji.</p></div>
+  <div class="figure-grid">{{ figure('mobile_gradcam','MobileNetV2') }}{{ figure('efficient_gradcam','EfficientNet-B0') }}</div>
+</section>
+<section class="visual-section" id="data">
+  <div class="section-heading"><h2>Distribusi dan perbandingan</h2><p>Proporsi data dan metrik akhir.</p></div>
+  <div class="figure-grid">{{ figure('split','Pembagian data') }}{{ figure('comparison','Perbandingan model') }}</div>
+</section>
+{% endblock %}

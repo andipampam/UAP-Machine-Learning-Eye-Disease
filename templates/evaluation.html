@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Evaluasi model{% endblock %}
+{% block main %}
+<section class="page-heading subpage-heading evaluation-heading"><div><h1>Evaluasi model</h1><p>Perbandingan MobileNetV2 dan EfficientNet-B0 pada data uji.</p></div><a href="{{ url_for('visualization') }}" class="outline-button">Grafik penelitian →</a></section>
+<aside class="notice"><span class="info-mark" aria-hidden="true">i</span><div><strong>Hasil eksperimen tersimpan · {{ metadata.split_counts.test }} citra uji.</strong> Metrik tidak berubah saat gambar baru diunggah.</div></aside>
+<section class="metric-cards" aria-label="Ringkasan metrik">
+  {% for row in rows %}
+  <article class="panel metric-card {{ 'mobile-card' if row.model == 'mobilenetv2' else 'efficient-card' }}">
+    <div class="metric-header"><div><span class="model-color {{ 'mobile' if row.model == 'mobilenetv2' else 'efficient' }}"></span><h2>{{ row.name }}</h2></div>{% if row.model == best_test.model %}<span class="metric-tag">Akurasi uji tertinggi</span>{% endif %}</div>
+    <div class="metric-main"><div><span>Akurasi uji</span><strong>{{ '%.2f'|format(row.accuracy*100) }}<small>%</small></strong></div><div class="metric-progress" role="img" aria-label="Akurasi {{ '%.2f'|format(row.accuracy*100) }} persen"><div style="width:{{ row.accuracy*100 }}%"></div></div></div>
+    <div class="metric-mini">
+      <div><span>Macro precision</span><strong>{{ '%.2f'|format(row.macro_precision*100) }}%</strong></div><div><span>Macro recall</span><strong>{{ '%.2f'|format(row.macro_recall*100) }}%</strong></div><div><span>Macro F1</span><strong>{{ '%.2f'|format(row.macro_f1*100) }}%</strong></div>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+<div class="evaluation-grid">
+  <article class="panel comparison-panel"><div class="panel-head"><h2>Perbandingan metrik</h2><p>Precision, recall, dan F1 dihitung dengan macro average.</p></div>
+    <div class="legend"><span><i class="model-color mobile"></i>MobileNetV2</span><span><i class="model-color efficient"></i>EfficientNet-B0</span></div>
+    {% for label,key in [('Accuracy','accuracy'),('Precision','macro_precision'),('Recall','macro_recall'),('F1-score','macro_f1')] %}
+    <div class="chart-group"><h3>{{ label }}</h3>{% for row in rows %}<div class="chart-row"><div class="bar-track" role="img" aria-label="{{ row.name }} {{ '%.2f'|format(row[key]*100) }} persen"><div class="bar-fill {{ 'mobile' if row.model == 'mobilenetv2' else 'efficient' }}" style="width:{{ row[key]*100 }}%"></div></div><span>{{ '%.2f'|format(row[key]*100) }}%</span></div>{% endfor %}</div>
+    {% endfor %}
+    <div class="axis-label"><span>0%</span><span>50%</span><span>100%</span></div>
+  </article>
+  <article class="panel finding-panel"><div class="panel-head"><h2>Interpretasi hasil</h2></div>
+    <div class="finding"><div><h3>Model bawaan</h3><p><strong>{{ model_names[recommended] }}</strong> dipilih karena validation loss terendah.</p></div></div>
+    <div class="finding"><div><h3>Akurasi uji tertinggi</h3><p><strong>{{ best_test.name }}</strong> mencapai akurasi uji {{ '%.2f'|format(best_test.accuracy*100) }}%.</p></div></div>
+    <div class="finding"><div><h3>Keterbatasan</h3><p>Hasil uji ini belum membuktikan keandalan klinis pada citra baru.</p></div></div>
+  </article>
+</div>
+<article class="panel table-panel">
+  <div class="panel-head"><h2>Detail eksperimen</h2></div>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Metrik</th>{% for row in rows %}<th scope="col">{{ row.name }}</th>{% endfor %}</tr></thead><tbody>
+    <tr><th scope="row">Jumlah parameter</th>{% for row in rows %}<td>{{ '{:,}'.format(row.parameters).replace(',', '.') }}</td>{% endfor %}</tr>
+    <tr><th scope="row">Validation loss head-only</th>{% for row in rows %}<td>{{ '%.4f'|format(row.head_val_loss) }}</td>{% endfor %}</tr>
+    <tr><th scope="row">Validation loss terpilih</th>{% for row in rows %}<td>{{ '%.4f'|format(row.selected_val_loss) }}</td>{% endfor %}</tr>
+    <tr><th scope="row">Validation accuracy terpilih</th>{% for row in rows %}<td>{{ '%.2f'|format(row.selected_val_accuracy*100) }}%</td>{% endfor %}</tr>
+    <tr><th scope="row">Fase terpilih</th>{% for row in rows %}<td>{{ row.selected_phase.replace('_',' ') }}</td>{% endfor %}</tr>
+    <tr><th scope="row">Waktu training</th>{% for row in rows %}<td>{{ '%.2f'|format(row.training_seconds/60) }} menit</td>{% endfor %}</tr>
+  </tbody></table></div>
+</article>
+{% endblock %}

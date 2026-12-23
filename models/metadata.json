@@ -1,0 +1,94 @@
+{
+  "project": "Klasifikasi Penyakit Mata Menggunakan MobileNetV2 dan EfficientNet-B0 dengan Grad-CAM",
+  "dataset_source": "https://www.kaggle.com/datasets/gunavenkatdoddi/eye-diseases-classification",
+  "class_names": [
+    "cataract",
+    "diabetic_retinopathy",
+    "glaucoma",
+    "normal"
+  ],
+  "image_size": [
+    160,
+    160
+  ],
+  "input": {
+    "color": "RGB",
+    "resize": "PIL ImageOps.pad bilinear",
+    "padding": [
+      0,
+      0,
+      0
+    ],
+    "range": [
+      0,
+      255
+    ]
+  },
+  "model_files": {
+    "mobilenetv2": "mobilenetv2.keras",
+    "efficientnetb0": "efficientnetb0.keras"
+  },
+  "gradcam": {
+    "feature_layer": "feature_map",
+    "score_layer": "logits",
+    "target": "predicted_class"
+  },
+  "split_counts": {
+    "train": 3031,
+    "validation": 580,
+    "test": 602
+  },
+  "audit": {
+    "valid_files": 4217,
+    "invalid_files": 0,
+    "exact_exclusions": 4,
+    "working_images": 4213,
+    "near_pairs": 933,
+    "patient_metadata_verified": false
+  },
+  "training": {
+    "seed": 42,
+    "batch": 8,
+    "head_epochs": 5,
+    "fine_epochs": 3,
+    "unfreeze_last": 20
+  },
+  "recommended_by_validation_loss": "efficientnetb0",
+  "evaluation": [
+    {
+      "model": "mobilenetv2",
+      "accuracy": 0.8455149502,
+      "macro_precision": 0.8502701192,
+      "macro_recall": 0.844578041,
+      "macro_f1": 0.8455432068,
+      "test_size": 602,
+      "parameters": 2263108,
+      "selected_phase": "fine_tuning",
+      "head_val_loss": 0.4758381844,
+      "head_val_accuracy": 0.8327586055,
+      "fine_val_loss": 0.4615739882,
+      "fine_val_accuracy": 0.8344827294,
+      "selected_val_loss": 0.4615739882,
+      "selected_val_accuracy": 0.8344827294,
+      "training_seconds": 766.4
+    },
+    {
+      "model": "efficientnetb0",
+      "accuracy": 0.8305647841,
+      "macro_precision": 0.8542558039,
+      "macro_recall": 0.8292005613,
+      "macro_f1": 0.8296122895,
+      "test_size": 602,
+      "parameters": 4054695,
+      "selected_phase": "fine_tuning",
+      "head_val_loss": 0.4442532361,
+      "head_val_accuracy": 0.8568965793,
+      "fine_val_loss": 0.4347396195,
+      "fine_val_accuracy": 0.8448275924,
+      "selected_val_loss": 0.4347396195,
+      "selected_val_accuracy": 0.8448275924,
+      "training_seconds": 3532.44
+    }
+  ],
+  "purpose": "Educational research prototype, not a medical diagnosis tool"
+}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Metodologi{% endblock %}
+{% block main %}
+<section class="page-heading subpage-heading method-heading"><div><h1>Metodologi penelitian</h1><p>Dataset, pelatihan model, evaluasi, dan Grad-CAM.</p></div><a href="{{ metadata.dataset_source }}" class="outline-button" target="_blank" rel="noopener">Sumber dataset ↗</a></section>
+<section class="dataset-cards" aria-label="Ringkasan dataset">
+  <div class="panel dataset-card"><span>Dataset awal</span><strong>{{ '{:,}'.format(metadata.audit.valid_files + metadata.audit.invalid_files).replace(',', '.') }}</strong><small>Citra sebelum eksklusi</small></div>
+  <div class="panel dataset-card"><span>Dataset akhir</span><strong>{{ '{:,}'.format(metadata.audit.working_images).replace(',', '.') }}</strong><small>Citra setelah audit</small></div>
+  <div class="panel dataset-card"><span>Kelas target</span><strong>{{ metadata.class_names|length }}</strong></div>
+  <div class="panel dataset-card"><span>Ukuran input</span><strong>{{ metadata.image_size[0] }} × {{ metadata.image_size[1] }}</strong><small>RGB</small></div>
+</section>
+<div class="method-layout">
+  <article class="panel flow-panel"><div class="panel-head"><h2>Alur pemodelan</h2></div>
+    <ol class="timeline">
+      <li><span class="step-number">1</span><div><h3>Pengumpulan dan audit dataset</h3><p>{{ metadata.audit.valid_files }} citra valid, {{ metadata.audit.invalid_files }} file tidak valid, {{ metadata.audit.exact_exclusions }} duplikat identik dikecualikan, dan {{ metadata.audit.near_pairs }} pasangan citra mirip teridentifikasi.</p></div></li>
+      <li><span class="step-number">2</span><div><h3>Pembagian dataset</h3><p>Kedua model memakai pembagian train, validation, dan test yang sama, dengan pengelompokan citra mirip.</p></div></li>
+      <li><span class="step-number">3</span><div><h3>Preprocessing dan augmentasi</h3><p>Citra RGB diubah ke {{ metadata.image_size[0] }} × {{ metadata.image_size[1] }} dengan resize bilinear dan padding hitam. Augmentasi hanya untuk data training. Preprocessing arsitektur ada di dalam model.</p></div></li>
+      <li><span class="step-number">4</span><div><h3>Transfer learning dan fine-tuning</h3><p>Bobot awal ImageNet dengan classifier empat kelas. Head training hingga {{ metadata.training.head_epochs }} epoch, fine-tuning hingga {{ metadata.training.fine_epochs }} epoch pada {{ metadata.training.unfreeze_last }} layer terakhir (kecuali BatchNormalization), batch size {{ metadata.training.batch }}.</p></div></li>
+      <li><span class="step-number">5</span><div><h3>Evaluasi dan ekspor model</h3><p>Checkpoint dipilih berdasarkan validation loss. Evaluasi test menggunakan accuracy, macro precision, macro recall, macro F1, dan confusion matrix.</p></div></li>
+      <li><span class="step-number">6</span><div><h3>Inferensi web dan Grad-CAM</h3><p>Flask memuat model .keras. Grad-CAM dihitung dari gradien logit kelas prediksi terhadap feature map pada citra masukan.</p></div></li>
+    </ol>
+  </article>
+  <div class="method-aside">
+    <article class="panel split-panel"><div class="panel-head"><h2>Pembagian data</h2><p>Total {{ metadata.audit.working_images }} citra setelah audit.</p></div>
+      <div class="splitbar" aria-label="Proporsi train, validation dan test">{% for key in ['train','validation','test'] %}<span class="{{key}}" style="width:{{ 100*metadata.split_counts[key]/metadata.audit.working_images }}%"></span>{% endfor %}</div>
+      <div class="split-list">{% for key in ['train','validation','test'] %}<div><i class="split-dot {{key}}"></i><span>{{ key|capitalize }}</span><strong>{{ '{:,}'.format(metadata.split_counts[key]).replace(',', '.') }}</strong><small>{{ '%.1f'|format(100*metadata.split_counts[key]/metadata.audit.working_images) }}%</small></div>{% endfor %}</div>
+    </article>
+    <article class="panel method-classes"><div class="panel-head"><h2>Kelas target</h2></div><div class="class-list">{% for id,label in labels.items() %}<span class="class-chip"><i class="class-dot {{ id }}"></i>{{ label }}</span>{% endfor %}</div></article>
+    <article class="panel limitations"><h2>Keterbatasan</h2><ul><li>Identitas pasien tidak terverifikasi; pembagian data belum menjamin independensi pasien.</li><li>Model tidak menolak gambar non-fundus.</li><li>Grad-CAM menjelaskan prediksi, bukan konfirmasi lokasi penyakit.</li><li>Aplikasi edukasi, bukan alat diagnosis medis.</li></ul></article>
+  </div>
+</div>
+{% endblock %}

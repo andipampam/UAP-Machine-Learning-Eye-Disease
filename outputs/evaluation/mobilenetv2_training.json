@@ -1,0 +1,12 @@
+{
+  "model": "mobilenetv2",
+  "parameters": 2263108,
+  "selected_phase": "fine_tuning",
+  "head_val_loss": 0.47583818435668945,
+  "head_val_accuracy": 0.8327586054801941,
+  "fine_val_loss": 0.461573988199234,
+  "fine_val_accuracy": 0.834482729434967,
+  "selected_val_loss": 0.461573988199234,
+  "selected_val_accuracy": 0.834482729434967,
+  "training_seconds": 766.4
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102e4a">
+  <title>{% block title %}RetinaLab{% endblock %} | UAP Machine Learning</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='final-1') }}">
+  {% block scripts %}{% endblock %}
+</head>
+<body class="page-{{ section }}">
+<a class="skip" href="#main">Langsung ke konten</a>
+<header class="site-header">
+  <div class="container masthead">
+    <a class="brand" href="{{ url_for('home') }}" aria-label="RetinaLab, analisis citra">
+      <span class="brand-icon" aria-hidden="true"><span class="brand-eye"></span></span>
+      <span class="brand-text">Retina<span>Lab</span></span>
+    </a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="{{ url_for('home') }}" {% if section == 'analysis' %}aria-current="page"{% endif %}>Analisis citra</a>
+      <a href="{{ url_for('evaluation') }}" {% if section == 'evaluation' %}aria-current="page"{% endif %}>Evaluasi model</a>
+      <a href="{{ url_for('visualization') }}" {% if section == 'visualization' %}aria-current="page"{% endif %}>Visualisasi</a>
+      <a href="{{ url_for('methodology') }}" {% if section == 'methodology' %}aria-current="page"{% endif %}>Metodologi</a>
+    </nav>
+    <span class="header-tag"><span class="header-tag-dot"></span> UAP Machine Learning</span>
+  </div>
+</header>
+<main id="main" class="container main">
+  {% block main %}{% endblock %}
+</main>
+<footer class="footer">
+  <div class="container footer-inner">
+    <div><strong>RetinaLab</strong><p>Andi Tri Hanggoro Pamungkas · 202310370311343</p><p>Informatika · Universitas Muhammadiyah Malang</p></div>
+    <div class="footer-links"><a target="_blank" rel="noopener noreferrer" href="{{ metadata.dataset_source }}">Dataset Kaggle ↗</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/andipampam/UAP-Machine-Learning-Eye-Disease">GitHub ↗</a></div>
+  </div>
+</footer>
+</body>
+</html>

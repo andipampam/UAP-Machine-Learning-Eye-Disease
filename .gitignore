@@ -1,0 +1,14 @@
+
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+.pdm-python
+.env
+*.zip
+*.pdf
+/Eye diases klasifikasi/
+/outputs/checkpoints/
+/outputs/audit/*.csv
+/outputs/evaluation/*_test_predictions.csv
+/outputs/gradcam/gradcam_samples.csv
