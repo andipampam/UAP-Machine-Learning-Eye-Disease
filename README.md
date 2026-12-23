@@ -1,76 +1,65 @@
-# RetinaLab — Panduan menjalankan website UAP
+# RetinaLab — Klasifikasi Penyakit Mata Menggunakan MobileNetV2 dan EfficientNet-B0 dengan Grad-CAM
 
-**Andi Tri Hanggoro Pamungkas — 202310370311343**
+**Andi Tri Hanggoro Pamungkas (202310370311343)**  
+UAP Praktikum Machine Learning — Informatika Universitas Muhammadiyah Malang
 
-## 1. Penempatan folder
+## Deskripsi proyek
 
-Ekstrak folder `UAP_Web_Flask` ke dalam folder proyek yang sudah ada. Jangan pindah atau ganti nama model maupun folder output.
+Prototipe web AI untuk klasifikasi empat kelas citra fundus mata: cataract, diabetic retinopathy, glaucoma dan normal. Tujuan: membandingkan dua arsitektur pretrained dan menampilkan interpretasi visual Grad-CAM terhadap kelas yang diprediksi. Aplikasi hanya untuk penelitian/edukasi dan bukan diagnosis medis.
 
-```
-UAP praktikum/
-├── .venv/
-├── pyproject.toml
-├── pdm.lock
-├── UAP_Eye_Disease_Classification.ipynb
-├── Eye diases klasifikasi/
-├── models/
-│   ├── mobilenetv2.keras
-│   ├── efficientnetb0.keras
-│   └── metadata.json
-├── outputs/
-│   ├── audit/
-│   ├── evaluation/
-│   └── gradcam/
-└── UAP_Web_Flask/
-    ├── app.py
-    ├── inference.py
-    ├── verify_web.py
-    ├── templates/
-    └── static/
-```
+## Dataset dan metodologi
 
-## 2. Verifikasi dan jalankan
+Sumber: [Eye Diseases Classification — Kaggle](https://www.kaggle.com/datasets/gunavenkatdoddi/eye-diseases-classification).
 
-Dari terminal VS Code pada folder **UAP praktikum**:
+Dataset awal: 4.217 gambar valid; 4 dikecualikan pada audit duplikasi identik, tersisa 4.213. Dataset mentah di bawah 5.000 tetapi melampaui batas pengecualian minimum 3.000 pada modul UAP apabila dataset 5.000 tidak ditemukan. Audit menghasilkan 933 pasangan near-duplicate; split memperhatikan pengelompokan duplikasi, tetapi metadata pasien tidak terverifikasi. Pemisahan train/validation/test masing-masing 3.031/580/602 citra.
+
+Preprocessing RGB, 160 × 160 piksel, resize bilinear dengan padding hitam, input float 0–255, dan preprocessing khusus arsitektur di dalam model. Augmentasi hanya untuk train. Dua model pretrained ImageNet menggunakan classifier empat kelas, GlobalAveragePooling, dropout 0,2. Eksperimen head-only (maksimum 5 epoch) dan fine-tuning (maksimum 3 epoch, 20 layer terakhir kecuali BatchNormalization), batch 8. Checkpoint dipilih berdasarkan validation loss, bukan test set.
+
+## Instalasi
+
+Python 3.11 dan PDM. Model terlatih dan hasil evaluasi sudah tersedia di repository. Jalankan dari root repository:
 
 ```bash
-pdm run python UAP_Web_Flask/verify_web.py
+pdm use "$(command -v python3.11)"
+pdm install
+pdm run python verify_web.py
+pdm run python app.py
 ```
 
-Verifikasi memuat kedua model terlatih, menguji probabilitas serta Grad-CAM, dengan input sintetis jika tidak diberikan file. Ini bukan pengukuran akurasi model. Bila semua PASS, jalankan:
+Gunakan http://127.0.0.1:5000 di browser. Keras 3.14.1 harus konsisten di konfigurasi PDM dan requirements. Tidak diperlukan database atau training ulang untuk demo dari file .keras.
 
-```bash
-pdm run python UAP_Web_Flask/app.py
-```
+## Training ulang (opsional)
 
-Akses http://127.0.0.1:5000. Hentikan server dengan Ctrl+C. Jika port 5000 dipakai aplikasi lain (misalnya AirPlay Receiver macOS), gunakan:
+Unduh dataset Kaggle dan ekstrak ke folder `Eye diases klasifikasi/`.
+Buka `UAP_Eye_Disease_Classification.ipynb` di VS Code, pilih kernel Python `.venv`, lalu jalankan sel secara berurutan.
 
-```bash
-PORT=5001 pdm run python UAP_Web_Flask/app.py
-```
+Training ulang tidak diperlukan untuk menjalankan website.
 
-Akses http://127.0.0.1:5001.
+## Hasil eksperimen
 
-Tidak perlu melatih model ulang. Flask, TensorFlow/Keras, NumPy, dan Pillow memakai dependency yang sudah diinstal melalui PDM. Pastikan `requirements.txt` (bila digunakan untuk deployment) konsisten dengan `pyproject.toml` dan `pdm.lock`, termasuk Keras 3.14.1 yang sudah diperbarui setelah menemukan bug EfficientNet-B0.
+Metrik test set (602 citra, macro averaging untuk precision, recall, F1):
 
-## 3. Demo
+| Model | Accuracy | Precision | Recall | Macro F1 | Validation loss terpilih | Parameter | Waktu training |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| MobileNetV2 | 84,55% | 85,03% | 84,46% | 84,55% | 0,4616 | 2.263.108 | 766,4 s |
+| EfficientNet-B0 | 83,06% | 85,43% | 82,92% | 82,96% | 0,4347 | 4.054.695 | 3.532,44 s |
 
-1. Unggah citra fundus valid yang belum digunakan untuk melatih model (bila asalnya diketahui).
-2. Pilih salah satu model atau bandingkan keduanya.
-3. Klik Analisis gambar; periksa label, probabilitas dan Grad-CAM untuk kelas prediksi.
-4. Buka bagian Evaluasi model untuk metrik test set, learning curves, confusion matrix dan contoh Grad-CAM.
-5. Buka bagian Metodologi dan jelaskan audit, pembagian data, fine-tuning dan keterbatasan.
+Kedua model memiliki validation loss lebih baik pada checkpoint fine-tuning daripada head-only. EfficientNet-B0 menjadi default berdasarkan validation loss yang lebih rendah. MobileNetV2 memiliki akurasi dan macro F1 lebih tinggi pada test set serta biaya training dan jumlah parameter lebih kecil. Tidak dilakukan pemilihan checkpoint berdasarkan test set. Perbandingan ini bersifat deskriptif pada split yang digunakan, bukan bukti signifikansi statistik atau validasi klinis.
 
-Tidak perlu database. Gambar diproses dalam memori; aplikasi tidak menyimpan foto unggahan. Model dimuat ketika diperlukan, satu model pada satu waktu. Website lokal tidak membutuhkan internet saat library dan model sudah tersedia.
+![Perbandingan model](outputs/evaluation/model_comparison.png)
 
-## 4. Sebelum pengumpulan UAP
+| MobileNetV2 | EfficientNet-B0 |
+|---|---|
+| ![Learning curves MobileNetV2](outputs/evaluation/mobilenetv2_learning_curves.png) | ![Learning curves EfficientNet-B0](outputs/evaluation/efficientnetb0_learning_curves.png) |
+| ![Confusion matrix MobileNetV2](outputs/evaluation/mobilenetv2_confusion_matrix.png) | ![Confusion matrix EfficientNet-B0](outputs/evaluation/efficientnetb0_confusion_matrix.png) |
+| ![Grad-CAM MobileNetV2](outputs/gradcam/mobilenetv2_gradcam_grid.png) | ![Grad-CAM EfficientNet-B0](outputs/gradcam/efficientnetb0_gradcam_grid.png) |
 
-- Salin `README_PROJECT.md` dari folder ini sebagai `README.md` di root repo jika belum ada README, atau gabungkan dengan README yang sudah ada.
-- Isi bagian live demo dengan URL deployment yang benar-benar berfungsi; URL localhost bukan URL publik.
-- Commit kode, notebook, model/metadata, PDM config dan lockfile, serta grafik & metrik evaluasi yang relevan.
-- Jangan commit `.venv`, cache, dataset mentah ZIP, checkpoint yang tidak diperlukan atau file pribadi. Cek izin redistribusi model/dataset, dan hindari mengirim citra pasien atau path absolut berisi nama pribadi; audit CSV yang memuat path lokal bisa disiapkan versi publik terpisah.
-- Untuk deployment publik, WSGI server dan konfigurasi hosting perlu disiapkan serta diuji terpisah. Server bawaan Flask di sini khusus demo lokal.
+## Fitur web
 
-## Batasan
+Upload JPG/PNG/WebP, pemilihan model, perbandingan prediksi dua model, probabilitas softmax, Grad-CAM kelas prediksi, grafik evaluasi dan metodologi. Flask + HTML/CSS/JavaScript tanpa database. Gambar unggahan diproses dalam memori dan tidak disimpan oleh aplikasi. Model selalu menghasilkan salah satu dari empat kelas dan tidak dilengkapi deteksi gambar di luar domain.
 
-Prototipe edukasi, bukan alat diagnosis. Selalu mengeluarkan satu dari empat kelas; tidak memiliki detektor gambar non-fundus, tidak menjamin generalisasi ke klinik lain. Grad-CAM menjelaskan kontribusi relatif terhadap prediksi, bukan anotasi patologi. Tidak ada pelatihan ulang otomatis.
+## Live demo
+
+**Belum tersedia — isi URL publik setelah deployment dan pengujian berhasil.**
+
+Repository: https://github.com/andipampam/UAP-Machine-Learning-Eye-Disease
