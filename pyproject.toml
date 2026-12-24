@@ -1,7 +1,7 @@
 [project]
 name = "uap-eye-disease"
 version = "0.1.0"
-requires-python = ">=3.11,<3.12"
+requires-python = ">=3.11,<3.13"
 dependencies = [
   "tensorflow==2.20.0",
   "keras==3.14.1",
@@ -18,3 +18,6 @@ dependencies = [
 
 [tool.pdm]
 distribution = false
+
+[tool.vercel]
+entrypoint = "app:app"

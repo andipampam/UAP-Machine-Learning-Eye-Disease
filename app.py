@@ -99,5 +99,12 @@ def create_app(root=None, predictor=None):
     return app
 
 
+app = create_app()
+
 if __name__ == "__main__":
-    create_app().run(host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "5000")), debug=False, use_reloader=False)
+    app.run(
+        host=os.environ.get("HOST", "127.0.0.1"),
+        port=int(os.environ.get("PORT", "5000")),
+        debug=False,
+        use_reloader=False
+    )
