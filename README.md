@@ -1,7 +1,14 @@
 # RetinaLab — Klasifikasi Penyakit Mata Menggunakan MobileNetV2 dan EfficientNet-B0 dengan Grad-CAM
 
 **Andi Tri Hanggoro Pamungkas**  
+NIM: 202310370311343  
 UAP Praktikum Machine Learning 
+
+## Live Demo
+
+**Akses aplikasi:** [RetinaLab](https://retinalab.vercel.app)
+
+Aplikasi di-deploy menggunakan Vercel Hobby dan dapat diakses melalui desktop maupun perangkat seluler.
 
 ## Deskripsi proyek
 
@@ -17,7 +24,7 @@ Preprocessing RGB, 160 × 160 piksel, resize bilinear dengan padding hitam, inpu
 
 ## Instalasi
 
-Python 3.11 dan PDM. Model terlatih dan hasil evaluasi sudah tersedia di repository. Jalankan dari root repository:
+Python 3.11 dan PDM untuk pengembangan lokal. Deployment Vercel menggunakan Python 3.12. Model terlatih dan hasil evaluasi sudah tersedia di repository. Jalankan dari root repository:
 
 ```bash
 pdm use "$(command -v python3.11)"
@@ -54,12 +61,20 @@ Kedua model memiliki validation loss lebih baik pada checkpoint fine-tuning dari
 | ![Confusion matrix MobileNetV2](outputs/evaluation/mobilenetv2_confusion_matrix.png) | ![Confusion matrix EfficientNet-B0](outputs/evaluation/efficientnetb0_confusion_matrix.png) |
 | ![Grad-CAM MobileNetV2](outputs/gradcam/mobilenetv2_gradcam_grid.png) | ![Grad-CAM EfficientNet-B0](outputs/gradcam/efficientnetb0_gradcam_grid.png) |
 
+## Kesimpulan
+
+Berdasarkan pengujian terhadap 602 citra, MobileNetV2 memperoleh accuracy sebesar 84,55% dan macro F1-score sebesar 84,55%, sedangkan EfficientNet-B0 memperoleh accuracy sebesar 83,06% dan macro F1-score sebesar 82,96%.
+
+MobileNetV2 memberikan performa klasifikasi yang lebih baik berdasarkan accuracy, macro recall, dan macro F1-score pada test set, dengan jumlah parameter serta waktu pelatihan yang lebih rendah. Sementara itu, EfficientNet-B0 menghasilkan macro precision yang lebih tinggi dan validation loss yang lebih rendah.
+
+Grad-CAM digunakan untuk memvisualisasikan area citra yang berkontribusi terhadap prediksi masing-masing model. Visualisasi ini membantu interpretasi model, tetapi tidak membuktikan ketepatan diagnosis atau kesesuaian dengan anotasi klinis.
+
+Kedua model telah diintegrasikan ke dalam RetinaLab berbasis Flask, HTML, CSS, dan JavaScript. Aplikasi mendukung pengujian citra baru, perbandingan model, serta visualisasi hasil prediksi.
+
+Hasil penelitian terbatas pada dataset dan pembagian data yang digunakan. Validasi eksternal serta verifikasi berdasarkan identitas pasien diperlukan sebelum mempertimbangkan penggunaan klinis.
+
 ## Fitur web
 
 Upload JPG/PNG/WebP, pemilihan model, perbandingan prediksi dua model, probabilitas softmax, Grad-CAM kelas prediksi, grafik evaluasi dan metodologi. Flask + HTML/CSS/JavaScript tanpa database. Gambar unggahan diproses dalam memori dan tidak disimpan oleh aplikasi. Model selalu menghasilkan salah satu dari empat kelas dan tidak dilengkapi deteksi gambar di luar domain.
-
-## Live demo
-
-**Belum tersedia — isi URL publik setelah deployment dan pengujian berhasil.**
 
 Repository: https://github.com/andipampam/UAP-Machine-Learning-Eye-Disease
