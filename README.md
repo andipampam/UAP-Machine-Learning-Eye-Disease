@@ -2,7 +2,7 @@
 
 **Andi Tri Hanggoro Pamungkas**  
 NIM: 202310370311343  
-UAP Praktikum Machine Learning 
+UAP Machine Learning 
 
 ## Live Demo
 
